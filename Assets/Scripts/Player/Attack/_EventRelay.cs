@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class _EventRelay : MonoBehaviour
 {
     _PlayerBaseClass pbc;
+    [SerializeField] VisualEffect fx;
 
     private void Start()
     {
@@ -11,5 +13,10 @@ public class _EventRelay : MonoBehaviour
     public void Relay()
     {
         pbc.EnableAttack();
+    }
+
+    public void PlayFX()
+    {
+        fx.Play();
     }
 }
