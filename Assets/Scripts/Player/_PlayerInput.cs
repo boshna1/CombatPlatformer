@@ -134,8 +134,8 @@ public partial class @_PlayerInput: IInputActionCollection2, IDisposable
                     ""id"": ""b06ee65f-193d-440c-b89b-8c5b118bda16"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""MultiTap(tapTime=0.7,tapDelay=0.5,pressPoint=1.401298E-45)"",
-                    ""initialStateCheck"": true
+                    ""interactions"": ""MultiTap(tapTime=0.35,tapDelay=0.7,pressPoint=1.401298E-45)"",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -198,7 +198,7 @@ public partial class @_PlayerInput: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""766ccd11-b88b-42cb-ab48-3d2fa7c28e77"",
                     ""path"": ""<Gamepad>/leftStick"",
-                    ""interactions"": """",
+                    ""interactions"": ""Tap(duration=0.2,pressPoint=0.5)"",
                     ""processors"": """",
                     ""groups"": "";Controller"",
                     ""action"": ""Move"",
@@ -292,6 +292,28 @@ public partial class @_PlayerInput: IInputActionCollection2, IDisposable
                     ""action"": ""Sprint"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""8198a744-2127-4dbe-8189-817e53cfe887"",
+                    ""path"": ""<Joystick>/stick/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Sprint"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""fdb55ec4-8027-49c1-8bf4-ec0d2e43fc2a"",
+                    ""path"": ""<Joystick>/stick/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Sprint"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -329,21 +351,6 @@ public partial class @_PlayerInput: IInputActionCollection2, IDisposable
                 },
                 {
                     ""devicePath"": ""<DualShockGamepad>"",
-                    ""isOptional"": false,
-                    ""isOR"": false
-                },
-                {
-                    ""devicePath"": ""<XRController>"",
-                    ""isOptional"": false,
-                    ""isOR"": false
-                },
-                {
-                    ""devicePath"": ""<HID::Logitech Logitech Dual Action>"",
-                    ""isOptional"": false,
-                    ""isOR"": false
-                },
-                {
-                    ""devicePath"": ""<Joystick>"",
                     ""isOptional"": false,
                     ""isOR"": false
                 }

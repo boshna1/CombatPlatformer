@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class _CustomGravity : MonoBehaviour
 {
-    [SerializeField] public float gravityScale;
+    [SerializeField] float gravityScale;
     Rigidbody rb;
 
     public bool isGravityEffected = true;

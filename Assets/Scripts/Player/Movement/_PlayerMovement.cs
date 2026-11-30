@@ -1,31 +1,23 @@
+using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
-using UnityEngine.EventSystems;
-using Unity.Cinemachine;
-using Unity.VisualScripting;
+
 public class _PlayerMovement : MonoBehaviour
 {
     
     //Movement enum
     public enum MovementState
     {
+        Idle,
+        Walking,
+        Sprinting,
         WallDraging,
         Grounded,
 
         OnWall,
         Airborne
-    }
-
-    public enum WalkingState
-    {
-        Idle,
-        Walking,
-        Sprinting, 
-        Dashing
-
     }
 
     //player input direction enums
@@ -45,7 +37,6 @@ public class _PlayerMovement : MonoBehaviour
     [Header("Player General Movement Variables")]
     [Header("Current State")]
     public MovementState movementState;
-    public WalkingState walkingState;
 
     public Rigidbody rb;
     public float moveSpeed;
@@ -53,8 +44,6 @@ public class _PlayerMovement : MonoBehaviour
     [SerializeField] float _sprintSpeed;
     [SerializeField] float _defaultSpeed;
     public Vector2 _moveDirection;
-
-    [SerializeField] float _timeToStopSprint;
 
     [Header("Player Dash Variables")]
     public bool canDash;
@@ -86,13 +75,9 @@ public class _PlayerMovement : MonoBehaviour
     public bool isGrounded;
     public bool isDashing;
     public bool isLunging;
-    public bool isSprinting;
-    Coroutine _isSprint;
 
     public bool isWallJumping;
     bool enableDoubleJump = true;
-
-    bool isMoveAnim;
 
     [Header("Player Jump Variables")]
     public int jumpCount = 0;
@@ -150,32 +135,13 @@ public class _PlayerMovement : MonoBehaviour
 
     public DirY dirY;
 
-    public float dirXfloat;
-    float dirYfloat;
-
     _AudioManager am;
 
     _CustomGravity cg;
 
-    [Header("Camera")]
-
-    [SerializeField] CinemachineCamera _defaultCam;
-    [SerializeField] CinemachineCamera _sprintCam;
-
-    [Header("Effects")]
-    [SerializeField] _EffectHandler EH;
-
-    [Header("HUD")]
-    [SerializeField] _HUDManager HUD;
-
-    _AnimationHandler ah;
-    float _elapsedTime;
-
-    [SerializeField] _AnimationHandler.ClipType _class;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        ah = GetComponent<_AnimationHandler>();
         cg = GetComponent<_CustomGravity>();
         pPointer = GetComponentInChildren<_PlayerPointer>();
         pi = GetComponent<PlayerInput>();
@@ -190,18 +156,7 @@ public class _PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (transform.position.z != 2.39f)
-        {
-            transform.position = new Vector3(transform.position.x, transform.position.y, 2.39f);
-        }
-        if (movementState == MovementState.Grounded && walkingState == WalkingState.Idle)
-        {
-            _elapsedTime += Time.deltaTime;
-        }
-        else
-        {
-            _elapsedTime = 0;
-        }
+        
         if (residueSpeedX != 0)
         {
             PassEnableDash(false);
@@ -232,22 +187,9 @@ public class _PlayerMovement : MonoBehaviour
         {
             rb.linearDamping = 0;
         }
-        if (rb.linearVelocity.y > 0 && movementState == MovementState.Airborne)
-        {
-            ah.LookUp(_class, "Jump");
-        }
-        else if (rb.linearVelocity.y < 0 && movementState == MovementState.Airborne)
-        {
-            ah.LookUp(_class,"Fall");
-        }
-        if (_elapsedTime > 5)
-        {
-            ah.LookUp(_class, "Idle2");
-            _elapsedTime = 0;
-        }
     }
 
-    public void OnEnable()
+    private void OnEnable()
     {
         move.action.Enable();
         jump.action.Enable();
@@ -258,12 +200,10 @@ public class _PlayerMovement : MonoBehaviour
         sprint.action.performed += OnSprint;
         InputSystem.onDeviceChange += OnDeviceChange;
         pi.onControlsChanged += OnControlsChanged;
-        move.action.performed += OnMove;
-        move.action.canceled += OnMove;
        
     }
 
-    public void OnDisable()
+    private void OnDisable()
     {
 
         move.action.Disable();
@@ -275,64 +215,38 @@ public class _PlayerMovement : MonoBehaviour
         sprint.action.performed -= OnSprint;
         InputSystem.onDeviceChange -= OnDeviceChange;
         pi.onControlsChanged -= OnControlsChanged;
-        move.action.performed -= OnMove;
-        move.action.canceled -= OnMove;
     }
 
-    public void OnMove(InputAction.CallbackContext value)
+    public void OnMove(InputValue value)
     {
-        
-            if (_isSprint != null)
-            {
-                StopCoroutine(_isSprint);
-            }
-            _moveDirection = value.ReadValue<Vector2>();
-            CalculateDirections();
-            EH.Transform(dirX);
-            if (value.performed && movementState == MovementState.Grounded && value.ReadValue<Vector2>().y == 0)
-            {
-                ah.LookUp(_class, "Run");
-            }
-            if (value.canceled && movementState == MovementState.Grounded && rb.linearVelocity.x > 0)
-            {
-                ah.LookUp(_class, "PlayerIdle");
-            }
-            if (value.ReadValue<Vector2>() != Vector2.zero)
-            {
-                pPointer.transform.position = _moveDirection + new Vector2(transform.position.x, transform.position.y);
-                transform.localScale = new Vector3(Mathf.Sign(_moveDirection.x) * 1, transform.localScale.y, transform.localScale.z);
-            }
-            else if (value.ReadValue<Vector2>() == Vector2.zero && movementState == MovementState.Grounded)
-            {
-                ah.LookUp(_class, "PlayerIdle");
-                if (_isSprint != null)
-                {
-                    _isSprint = StartCoroutine(DisableSprint());
-                }
-
-            }
-       
-
-        
-        
-        
+        _moveDirection = value.Get<Vector2>();
+        if (_moveDirection != Vector2.zero)
+        {
+            pPointer.transform.position = _moveDirection + new Vector2(transform.position.x, transform.position.y);
+        }
+        else if (_moveDirection.x == 0)
+        {
+            moveSpeed = _defaultSpeed;
+        }
     }
 
     public void OnSprint(InputAction.CallbackContext obj)
     {
         if (obj.performed)
         {
-            CalculateDirections();
-            EH.Effect(true, dirX);
             moveSpeed = _sprintSpeed;
+        }
+        else
+        {
+            moveSpeed = _defaultSpeed;
         }
     }
 
     public void OnControlsChanged(PlayerInput currentInput)
     {
-        if (currentInput.currentControlScheme == "Controller")
+        if (currentInput.currentControlScheme == "Gamepad")
         {
-            pi.SwitchCurrentControlScheme("Controller", Gamepad.current);
+            pi.SwitchCurrentControlScheme("Gamepad", Gamepad.current);
         }
         else if (currentInput.currentControlScheme == "Keyboard")
         {
@@ -348,24 +262,10 @@ public class _PlayerMovement : MonoBehaviour
             switch (change)
             {
                 case InputDeviceChange.Added:
-                    Debug.Log("Added Controller");
-                    pi.SwitchCurrentControlScheme("Controller", Gamepad.current);
+                    Debug.Log("Added device");
                     break;
                 case InputDeviceChange.Removed:
-                    Debug.Log("Removed Controller");
-                    break;
-            }
-        }
-        else if (device is Keyboard)
-        {
-            switch (change)
-            {
-                case InputDeviceChange.Added:
-                    Debug.Log("Added Keyboard");
-                    pi.SwitchCurrentControlScheme("Keyboard", Keyboard.current);
-                    break;
-                case InputDeviceChange.Removed:
-                    Debug.Log("Removed Keyboard");
+                    Debug.Log("Removed device");
                     break;
             }
         }
@@ -377,35 +277,23 @@ public class _PlayerMovement : MonoBehaviour
         if (movementState == MovementState.WallDraging || movementState == MovementState.OnWall)
         {
             isWallJumping = true;
-
         }
         else if (isGrounded || jumpCount < maxJump)
         {
-            
-            if (jumpCount > 0)
-            {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce * 0.85f);
-            }
-            else
-            {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            }
             jumpCount++;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             isGrounded = false;
-
         }
-        
     }
 
     private void Dash(InputAction.CallbackContext obj)
     {
         if (!isDashing && canDash)
         {
-            HUD.TriggerButton("buttonDash", dashCooldown);
             cg.isGravityEffected = false;
             _AudioManager.Instance.PlaySoundAmbientPitch("Whoosh", 2.5f, 0.8f);
             PassEnableDash(true);
-            dashVelocityX = dirXfloat * dashForceX;
+            dashVelocityX = _moveDirection.x * dashForceX;
             dashTime = 0;
             isDashing = true;
             dashFallOffDuration = 2;
@@ -435,7 +323,6 @@ public class _PlayerMovement : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y + y);
         isGrounded = false;
-
     }
 
     public Vector2 ReturnMoveDir()
@@ -461,7 +348,6 @@ public class _PlayerMovement : MonoBehaviour
                 isLunging = false;
             }
             residueSpeedX = dashVelocityX;
-            _isSprint = StartCoroutine(DisableSprint());
         }
     }
 
@@ -529,42 +415,38 @@ public class _PlayerMovement : MonoBehaviour
 
     public void CalculateDirections()
     {
-        if (Mathf.Abs(_moveDirection.x) > 0.4f)
+        if (Mathf.Abs(_moveDirection.x) > 0.2f)
         {
-            if (_moveDirection.x > 0)
-            {
-                dirX = DirX.Right;
-                dirXfloat = 1;
-            }
-            else if (_moveDirection.x < 0)
+            if (_moveDirection.x < 0)
             {
                 dirX = DirX.Left;
-                dirXfloat = -1;
+                baseLungeDist = -baseLungeDist;
+            }
+            else if (_moveDirection.x > 0)
+            {
+                dirX = DirX.Right;
+                baseLungeDist = 0.6f;
             }
             else
             {
                 dirX = DirX.None;
-                dirXfloat = 0;
             }
         }
-        if (Mathf.Abs(_moveDirection.y) > 0.4f)
+        if (Mathf.Abs(_moveDirection.y) > 0.2f)
         {
             if (_moveDirection.y < 0)
             {
                 dirY = DirY.Down;
-                dirYfloat = 1;
             }
             else if (_moveDirection.y > 0)
             {
                 dirY = DirY.Up;
-                dirYfloat = -1;
             }
 
         }
         else
         {
             dirY = DirY.None;
-            dirYfloat = 0;
         }
     }
 
@@ -580,7 +462,6 @@ public class _PlayerMovement : MonoBehaviour
             if (normal.x != 0 && rb.linearVelocity.y >= 0)
             {
                 movementState = MovementState.OnWall;
-
             }
             else if (normal.x != 0 && rb.linearVelocity.y < 0)
             {
@@ -588,23 +469,13 @@ public class _PlayerMovement : MonoBehaviour
                 if (rb.linearVelocity.y < landSoundThreshold)
                 {
                     _AudioManager.Instance.PlaySoundAmbientPitch("GroundLand", 2.5f, 0.3f);
-                    
                 }
             }
-            else if (normal.y != -1 && movementState == MovementState.Airborne)
+            else if (normal.y != -1)
             {
                 _AudioManager.Instance.PlaySoundAmbientPitch("GroundLand", _AudioManager.Instance.defaultPitch, 0.3f);
                 movementState = MovementState.Grounded;
                 isGrounded = true;
-                if (_moveDirection.x == 0)
-                {
-                    ah.LookUp(_class, "PlayerIdle");
-                }
-                if (_moveDirection.x != 0)
-                {
-                    ah.LookUp(_class, "Run");
-                }
-                
                 jumpCount = 0;
             }
         }
@@ -612,26 +483,13 @@ public class _PlayerMovement : MonoBehaviour
 
     private void OnCollisionExit(Collision collision)
     {
-        normal = Vector2.zero;
         if (collision.transform.tag == "Ground")
         {
             if (rb.linearVelocity.y != 0)
             {
-                if (movementState != MovementState.WallDraging)
-                {
-                    _AudioManager.Instance.PlaySoundAmbientPitch("GroundLand", 2.5f, 0.3f);
-                }
-                else
-                {
-                    _AudioManager.Instance.PlaySoundAmbientPitch("Wall_Jump", 2.5f, 0.3f);
-                }
                 movementState = MovementState.Airborne;
-         
                 isGrounded = false;
-
-
-
-
+                _AudioManager.Instance.PlaySoundAmbientPitch("GroundLand", 2.5f, 0.3f);
             }
             if (normal.y == 1 && rb.linearVelocity.y <= 0)
             {
@@ -661,20 +519,5 @@ public class _PlayerMovement : MonoBehaviour
     {
         yield return new WaitForSeconds(coyoteTime);
         cg.isGravityEffected = true;
-    }
-
-    IEnumerator DisableSprint()
-    {
-        moveSpeed = _sprintSpeed;
-        ChangeCam(_sprintCam, 50);
-        yield return new WaitForSeconds(_timeToStopSprint);
-        EH.Effect(false);
-        ChangeCam(_sprintCam, -1);
-        moveSpeed = _defaultSpeed;
-    }
-
-    void ChangeCam(CinemachineCamera cam, int value) // 0 = default | -1 = sprint
-    {
-        cam.Priority.Value = value;
     }
 }
