@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Materials/download.jpg.meta
 guid: db1edd772a4f3924babd89d26d05d69c
+========
+guid: 01ad3b17e214d894ca3b8e6158cc90b5
+>>>>>>>> origin/Nicks-Branch-Models:Assets/ModularBuildings/1by3 (Stairs)/Left/Texture 1/modular building (1 by 3) Stairs (L)_Brick_AlbedoTransparency.png.meta
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
