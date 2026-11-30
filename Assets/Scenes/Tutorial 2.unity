@@ -9783,13 +9783,13 @@ VisualEffect:
       - m_Value: {x: 0, y: 0, z: 0}
         m_Name: _WeaponRotate
         m_Overridden: 1
-      - m_Value: {x: 356.81876, y: 0.2867983, z: 90.67739}
+      - m_Value: {x: 3.1812382, y: 180.28679, z: 269.32263}
         m_Name: _WeaponTransform_angles
         m_Overridden: 1
-      - m_Value: {x: -209.51962, y: 2.7953186, z: 1.7426033}
+      - m_Value: {x: -209.51962, y: 2.7952936, z: -0.64739716}
         m_Name: _WeaponTransform_position
         m_Overridden: 1
-      - m_Value: {x: -1.0000001, y: 2.3471239, z: -1.0000002}
+      - m_Value: {x: 0.9999998, y: 2.3471236, z: 1.0000002}
         m_Name: _WeaponTransform_scale
         m_Overridden: 1
     m_Vector4f:
