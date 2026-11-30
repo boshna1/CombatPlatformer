@@ -8,7 +8,10 @@ public class _Tagger : _EnemyBase
     [SerializeField] int listIndex;
     Rigidbody rb;
     [SerializeField] int _moveDirection;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    [SerializeField] float _groundDetectionDistance = 10;
+
+       // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         base._meshRenderer = GetComponent<MeshRenderer>();
@@ -27,6 +30,16 @@ public class _Tagger : _EnemyBase
     private void FixedUpdate()
     {
         rb.linearVelocity = new Vector2(_moveDirection * base._moveSpeed, rb.linearVelocity.y);
+        Vector3 rayVec = new Vector3(transform.position.x + Mathf.Sign((float)_moveDirection) * 1.25f, transform.position.y, transform.position.z);
+        if (Physics.Raycast(rayVec, Vector3.down, out RaycastHit hit, _groundDetectionDistance))
+        {
+            Debug.DrawRay(rayVec, Vector3.down * hit.distance, Color.green);
+        }
+        else
+        {
+            Debug.DrawRay(rayVec, Vector3.down * _groundDetectionDistance, Color.red);
+            GetDirection();
+        }
     }
 
     void GetDirection()

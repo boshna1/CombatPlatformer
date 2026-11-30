@@ -18,10 +18,10 @@ public class _ComboValues : MonoBehaviour
         {
             [_PlayerBaseClass.Combo.HorizontalGrounded] = CountGroundedHorizontal,
             [_PlayerBaseClass.Combo.HorizontalAirborne] = CountAirborneHorizontal,
-            [_PlayerBaseClass.Combo.UpGrounded] = CountGroundedUp,
-            [_PlayerBaseClass.Combo.DownGrounded] = CountGroundedDown,
-            [_PlayerBaseClass.Combo.UpAirborne] = CountAirborneUp,
-            [_PlayerBaseClass.Combo.DownAirborne] = CountAirborneDown,
+            [_PlayerBaseClass.Combo.HorizontalUpGrounded] = CountGroundedUp,
+            [_PlayerBaseClass.Combo.HorizontalDownGrounded] = CountGroundedDown,
+            [_PlayerBaseClass.Combo.HorizontalUpAirborne] = CountAirborneUp,
+            [_PlayerBaseClass.Combo.HorizontalDownAirborne] = CountAirborneDown,
         };
     }
 

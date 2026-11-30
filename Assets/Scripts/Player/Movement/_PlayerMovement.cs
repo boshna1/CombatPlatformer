@@ -150,7 +150,7 @@ public class _PlayerMovement : MonoBehaviour
 
     public DirY dirY;
 
-    float dirXfloat;
+    public float dirXfloat;
     float dirYfloat;
 
     _AudioManager am;
@@ -247,7 +247,7 @@ public class _PlayerMovement : MonoBehaviour
         }
     }
 
-    private void OnEnable()
+    public void OnEnable()
     {
         move.action.Enable();
         jump.action.Enable();
@@ -263,7 +263,7 @@ public class _PlayerMovement : MonoBehaviour
        
     }
 
-    private void OnDisable()
+    public void OnDisable()
     {
 
         move.action.Disable();
@@ -282,37 +282,38 @@ public class _PlayerMovement : MonoBehaviour
     public void OnMove(InputAction.CallbackContext value)
     {
         
-        
-
-        if (_isSprint != null)
-        {
-            StopCoroutine(_isSprint);
-        }
-        _moveDirection = value.ReadValue<Vector2>();
-        CalculateDirections();
-        EH.Transform(dirX);
-        if (value.performed && movementState == MovementState.Grounded)
-        {
-            ah.LookUp(_class, "Run");
-        }
-        if (value.canceled && movementState == MovementState.Grounded)
-        {
-            ah.LookUp(_class, "PlayerIdle");
-        }
-        if (value.ReadValue<Vector2>() != Vector2.zero)
-        {    
-            pPointer.transform.position = _moveDirection + new Vector2(transform.position.x, transform.position.y);
-            transform.localScale = new Vector3(Mathf.Sign(_moveDirection.x) * 1, transform.localScale.y, transform.localScale.z);
-        }
-        else if (value.ReadValue<Vector2>() == Vector2.zero && movementState == MovementState.Grounded)
-        {
-            ah.LookUp(_class, "PlayerIdle");
             if (_isSprint != null)
             {
-                _isSprint = StartCoroutine(DisableSprint());
+                StopCoroutine(_isSprint);
             }
-            
-        }
+            _moveDirection = value.ReadValue<Vector2>();
+            CalculateDirections();
+            EH.Transform(dirX);
+            if (value.performed && movementState == MovementState.Grounded && value.ReadValue<Vector2>().y == 0)
+            {
+                ah.LookUp(_class, "Run");
+            }
+            if (value.canceled && movementState == MovementState.Grounded && rb.linearVelocity.x > 0)
+            {
+                ah.LookUp(_class, "PlayerIdle");
+            }
+            if (value.ReadValue<Vector2>() != Vector2.zero)
+            {
+                pPointer.transform.position = _moveDirection + new Vector2(transform.position.x, transform.position.y);
+                transform.localScale = new Vector3(Mathf.Sign(_moveDirection.x) * 1, transform.localScale.y, transform.localScale.z);
+            }
+            else if (value.ReadValue<Vector2>() == Vector2.zero && movementState == MovementState.Grounded)
+            {
+                ah.LookUp(_class, "PlayerIdle");
+                if (_isSprint != null)
+                {
+                    _isSprint = StartCoroutine(DisableSprint());
+                }
+
+            }
+       
+
+        
         
         
     }

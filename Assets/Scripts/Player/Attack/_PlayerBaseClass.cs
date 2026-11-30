@@ -21,10 +21,10 @@ public class _PlayerBaseClass : MonoBehaviour
     {
         HorizontalGrounded,
         HorizontalAirborne,
-        UpGrounded,
-        DownGrounded,
-        UpAirborne,
-        DownAirborne
+        HorizontalUpGrounded,
+        HorizontalDownGrounded,
+        HorizontalUpAirborne,
+        HorizontalDownAirborne
     }
 
     [Header("Components")]
@@ -120,7 +120,7 @@ public class _PlayerBaseClass : MonoBehaviour
         {
             trimmedString = "";
         }
-        else if (convert.Equals("Left") || convert.Equals("Right"))
+        else if (convert.Equals("1") || convert.Equals("-1"))
         {
             trimmedString = "Horizontal";
         }
@@ -142,7 +142,6 @@ public class _PlayerBaseClass : MonoBehaviour
         {
             currentComboStep = 0;
             currentCombo = Enum.Parse<Combo>(trimmedString);
-            Debug.Log(currentCombo);
             currentMaxCombo = _comboDictionary[currentCombo];
             ExecuteAttack(trimmedString);
         }
@@ -161,9 +160,10 @@ public class _PlayerBaseClass : MonoBehaviour
 
     void SetTrigger()
     {
+        
         //string WalkingState = pm.walkingState.ToString();
-        string FacingX = Trim(pm.dirX.ToString());
         string FacingY = Trim(pm.dirY.ToString());
+        string FacingX = Trim(pm.dirXfloat.ToString());
         string MovementState = pm.movementState.ToString();
         CheckString(FacingX + FacingY + MovementState);
 

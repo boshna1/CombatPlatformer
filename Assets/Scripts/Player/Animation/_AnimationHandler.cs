@@ -124,7 +124,7 @@ public class _AnimationHandler : MonoBehaviour
         {
             if (clip.name == name)
             {
-                if (_currentClip != name || !_animator.IsPlaying(name))
+                if ((_currentClip != name || !_animator.IsPlaying(name)) && GetComponent<_PlayerBaseClass>()._attackState != _PlayerBaseClass.AttackState.Attacking)
                 {
                     _currentClip = clip.name;
                     _animator.Play(clip.name);
