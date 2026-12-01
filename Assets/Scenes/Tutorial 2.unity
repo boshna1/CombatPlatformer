@@ -13767,6 +13767,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2674024154065730898}
     m_Modifications:
+    - target: {fileID: 2625460606720101801, guid: f4d9373119a8ada46811f999abc2be65, type: 3}
+      propertyPath: m_DirtyAABB
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7543009571249571933, guid: f4d9373119a8ada46811f999abc2be65, type: 3}
       propertyPath: _damageMat
       value: 
